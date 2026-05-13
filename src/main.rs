@@ -114,6 +114,11 @@ fn insertar(nodo_opt: Option<Box<Nodo>>, libro: Libro) -> Box<Nodo> {
     nodo
 }
 
+
+
+
+
+
 fn obtener_minimo(nodo: &Box<Nodo>) -> &Libro {
     match &nodo.izquierdo {
         None => &nodo.libro,
@@ -180,6 +185,35 @@ fn buscar(nodo: &Option<Box<Nodo>>, isbn: u32) -> Option<&Libro> {
     }
 }
 
+// Retorna la altura total del arbol (ya esta guardada en la raiz)
+fn altura_total(nodo: &Option<Box<Nodo>>) -> i32 {
+    obtener_altura(nodo)
+}
+
+// Cuenta cuantos nodos tiene el arbol recorriendo todos
+fn contar_nodos(nodo: &Option<Box<Nodo>>) -> u32 {
+    match nodo {
+        None => 0,
+        Some(n) => 1 + contar_nodos(&n.izquierdo) + contar_nodos(&n.derecho),
+    }
+}
+
+// El ISBN mas alto siempre esta en el nodo mas a la derecha
+fn isbn_mas_alto(nodo: &Option<Box<Nodo>>) -> Option<&Libro> {
+    let n = nodo.as_ref()?;
+    match &n.derecho {
+        None => Some(&n.libro),
+        Some(_) => isbn_mas_alto(&n.derecho),
+    }
+}
+
+
+
+
+
+
+
+
 fn imprimir(nodo: &Option<Box<Nodo>>, nivel: usize) {
     if let Some(n) = nodo {
         imprimir(&n.derecho, nivel + 1);
@@ -212,6 +246,7 @@ fn main() {
 
 
 
+
     println!("\n--- Motor de Consulta ---");
 
     match buscar(&raiz, 5) {
@@ -224,7 +259,10 @@ fn main() {
         None => println!("ISBN no encontrado."),
     }
 
-    println!("\n--- Mantenimiento (Eliminación) ---");
+
+
+
+    println!("\n--- Mantenimiento (Eliminacion) ---");
 
     // Caso 1: nodo hoja 
     println!("\nEliminando ISBN 2 (nodo hoja)");
@@ -236,9 +274,20 @@ fn main() {
     raiz = eliminar(raiz.take(), 30);
     imprimir(&raiz, 0);
 
-    // Caso 3: nodo con dos hijos 
+    // Caso 3: nodo con dos hijos
     println!("\nEliminando ISBN 20 (nodo con 2 hijos)");
     raiz = eliminar(raiz.take(), 20);
     imprimir(&raiz, 0);
+
+
+
+
+    println!("\n--- Estadisticas del arbol ---");
+    println!("Altura total   : {}", altura_total(&raiz));
+    println!("Total de nodos : {}", contar_nodos(&raiz));
+    match isbn_mas_alto(&raiz) {
+        Some(libro) => println!("ISBN mas alto  : {} - {}", libro.isbn, libro.titulo),
+        None => println!("El arbol esta vacio."),
+    }
 }
-//```</Box<Nodo></Box<Nodo></Box<Nodo></Box<Nodo>
+
