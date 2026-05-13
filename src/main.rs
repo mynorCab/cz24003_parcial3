@@ -114,6 +114,17 @@ fn insertar(nodo_opt: Option<Box<Nodo>>, libro: Libro) -> Box<Nodo> {
     nodo
 }
 
+fn buscar(nodo: &Option<Box<Nodo>>, isbn: u32) -> Option<&Libro> {
+    let n = nodo.as_ref()?;
+    if isbn == n.libro.isbn {
+        Some(&n.libro)
+    } else if isbn < n.libro.isbn {
+        buscar(&n.izquierdo, isbn)
+    } else {
+        buscar(&n.derecho, isbn)
+    }
+}
+
 fn imprimir(nodo: &Option<Box<Nodo>>, nivel: usize) {
     if let Some(n) = nodo {
         imprimir(&n.derecho, nivel + 1);
@@ -142,7 +153,21 @@ fn main() {
     }
 
     imprimir(&raiz, 0);
-    
     // --- ESPACIO PARA TUS PRUEBAS ---
+
+
+
+    println!("\n--- Motor de Consulta ---");
+
+    match buscar(&raiz, 5) {
+        Some(libro) => println!("Encontrado: ISBN {} - {}", libro.isbn, libro.titulo),
+        None => println!("ISBN no encontrado."),
+    }
+
+    match buscar(&raiz, 1) {
+        Some(libro) => println!("Encontrado: ISBN {} - {}", libro.isbn, libro.titulo),
+        None => println!("ISBN no encontrado."),
+    }
+
 }
 //```</Box<Nodo></Box<Nodo></Box<Nodo></Box<Nodo>
