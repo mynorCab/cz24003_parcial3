@@ -44,9 +44,14 @@ fn obtener_balance(nodo: &Nodo) -> i32 {
     obtener_altura(&nodo.izquierdo) - obtener_altura(&nodo.derecho)
 }
 
+/// En Rust, los campos de tipo Option<Box<Nodo>> poseen los datos. 
+/// Usar .take() es necesario porque transfiere la propiedad (ownership) 
+/// del nodo, reemplazándolo temporalmente con None, para evita violar las 
+/// reglas del borrow checker al impedir que dos punteros apunten al mismo 
+/// dato simultáneamente, garantizando así la seguridad de memoria sin 
+/// dejar punteros colgantes durante la reestructuración del árbol.
 
-
-///take(), Extrae el contenido en un Option dejando un None
+///.take(), Extrae el contenido en un Option dejando un None
 /// en su lugar para transferir la propiedad de un sub arbol
 /// de forma segura evitando dejar campos nulos o invalidos.
 fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
@@ -60,7 +65,7 @@ fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
 }
 
 
-///Usamos take() de nuevo para mover el sub arbol de manera segura.
+///Usamos .take() de nuevo para mover el sub arbol de manera segura.
 fn rotar_izquierda(mut x: Box<Nodo>) -> Box<Nodo> {
     
     let mut y = x.derecho.take().expect("Hijo derecho ausente");
