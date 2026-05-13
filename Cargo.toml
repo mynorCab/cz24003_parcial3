@@ -1,0 +1,6 @@
+[package]
+name = "cz24003_parcial3"
+version = "0.1.0"
+edition = "2024"
+
+[dependencies]
