@@ -6,6 +6,9 @@ struct Libro {
 
 struct Nodo {
     libro: Libro,
+    ///Box<Nodo>, puntero q asigna el nodo en el heap
+    /// Se usa cuando hay estructuras recursivas para evitar
+    /// la recursividad infinita en la definicion del tipo.
     izquierdo: Option<Box<Nodo>>,
     derecho: Option<Box<Nodo>>,
     altura: i32,
@@ -22,7 +25,11 @@ impl Nodo {
     }
 }
 
+///as_ref(), Permite acceder al contenido de Option mediante
+/// una referencia inmutable. Se usa para ver la altura del 
+/// nodo sin quitarle el valor.
 fn obtener_altura(nodo: &Option<Box<Nodo>>) -> i32 {
+    
     nodo.as_ref().map_or(0, |n| n.altura)
 }
 
@@ -37,7 +44,13 @@ fn obtener_balance(nodo: &Nodo) -> i32 {
     obtener_altura(&nodo.izquierdo) - obtener_altura(&nodo.derecho)
 }
 
+
+
+///take(), Extrae el contenido en un Option dejando un None
+/// en su lugar para transferir la propiedad de un sub arbol
+/// de forma segura evitando dejar campos nulos o invalidos.
 fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
+    
     let mut x = y.izquierdo.take().expect("Hijo izquierdo ausente");
     y.izquierdo = x.derecho.take();
     actualizar_altura(&mut y);
@@ -46,7 +59,10 @@ fn rotar_derecha(mut y: Box<Nodo>) -> Box<Nodo> {
     x
 }
 
+
+///Usamos take() de nuevo para mover el sub arbol de manera segura.
 fn rotar_izquierda(mut x: Box<Nodo>) -> Box<Nodo> {
+    
     let mut y = x.derecho.take().expect("Hijo derecho ausente");
     x.derecho = y.izquierdo.take();
     actualizar_altura(&mut x);
