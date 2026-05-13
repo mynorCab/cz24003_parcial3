@@ -114,6 +114,61 @@ fn insertar(nodo_opt: Option<Box<Nodo>>, libro: Libro) -> Box<Nodo> {
     nodo
 }
 
+fn obtener_minimo(nodo: &Box<Nodo>) -> &Libro {
+    match &nodo.izquierdo {
+        None => &nodo.libro,
+        Some(izq) => obtener_minimo(izq),
+    }
+}
+
+fn eliminar(nodo_opt: Option<Box<Nodo>>, isbn: u32) -> Option<Box<Nodo>> {
+    let mut nodo = nodo_opt?;
+
+    if isbn < nodo.libro.isbn {
+        nodo.izquierdo = eliminar(nodo.izquierdo.take(), isbn);
+    } else if isbn > nodo.libro.isbn {
+        nodo.derecho = eliminar(nodo.derecho.take(), isbn);
+    } else {
+        match (nodo.izquierdo.take(), nodo.derecho.take()) {
+            (None, None) => return None,
+            (Some(izq), None) => return Some(izq),
+            (None, Some(der)) => return Some(der),
+            (Some(izq), Some(der)) => {
+                let sucesor = obtener_minimo(&der).clone();
+                nodo.izquierdo = Some(izq);
+                nodo.derecho = eliminar(Some(der), sucesor.isbn);
+                nodo.libro = sucesor;
+            }
+        }
+    }
+
+    actualizar_altura(&mut nodo);
+    let balance = obtener_balance(&nodo);
+
+    if balance > 1 {
+        let bal_izq = obtener_balance(nodo.izquierdo.as_ref().unwrap());
+        if bal_izq >= 0 {
+            return Some(rotar_derecha(nodo));
+        } else {
+            let hijo_izq = nodo.izquierdo.take().unwrap();
+            nodo.izquierdo = Some(rotar_izquierda(hijo_izq));
+            return Some(rotar_derecha(nodo));
+        }
+    }
+    if balance < -1 {
+        let bal_der = obtener_balance(nodo.derecho.as_ref().unwrap());
+        if bal_der <= 0 {
+            return Some(rotar_izquierda(nodo));
+        } else {
+            let hijo_der = nodo.derecho.take().unwrap();
+            nodo.derecho = Some(rotar_derecha(hijo_der));
+            return Some(rotar_izquierda(nodo));
+        }
+    }
+
+    Some(nodo)
+}
+
 fn buscar(nodo: &Option<Box<Nodo>>, isbn: u32) -> Option<&Libro> {
     let n = nodo.as_ref()?;
     if isbn == n.libro.isbn {
@@ -169,5 +224,21 @@ fn main() {
         None => println!("ISBN no encontrado."),
     }
 
+    println!("\n--- Mantenimiento (Eliminación) ---");
+
+    // Caso 1: nodo hoja 
+    println!("\nEliminando ISBN 2 (nodo hoja)");
+    raiz = eliminar(raiz.take(), 2);
+    imprimir(&raiz, 0);
+
+    // Caso 2: nodo con un hijo 
+    println!("\nEliminando ISBN 30 (nodo con un hijo");
+    raiz = eliminar(raiz.take(), 30);
+    imprimir(&raiz, 0);
+
+    // Caso 3: nodo con dos hijos 
+    println!("\nEliminando ISBN 20 (nodo con 2 hijos)");
+    raiz = eliminar(raiz.take(), 20);
+    imprimir(&raiz, 0);
 }
 //```</Box<Nodo></Box<Nodo></Box<Nodo></Box<Nodo>
